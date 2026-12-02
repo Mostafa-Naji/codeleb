@@ -1,7 +1,7 @@
 # 🧠 CodeLeb
 
 ### Learn to Code. Complete Challenges. Level Up.
-
+![CodeLeb Homepage](codeleb.png)
 CodeLeb is a gamified programming education platform designed to make learning programming fun, interactive, and rewarding.
 
 It combines structured learning paths, interactive exercises, coding challenges, and an XP-based progression system to help learners improve their programming skills — from **Beginner** to **Legend**.
