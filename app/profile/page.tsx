@@ -11,7 +11,7 @@ import {
   Activity,
 } from 'lucide-react'
 
-import { getProfileUser, updateUserLevel } from '@/lib/actions'
+import { getProfileUser } from '@/lib/actions'
 
 import { SafeUser } from '@/types'
 
@@ -22,9 +22,6 @@ export default function ProfilePage() {
     async function fetchUser() {
       try {
         const data = await getProfileUser()
-
-        const newLevel = await updateUserLevel(data.id, data.xp)
-        data.level = newLevel
 
         setUser(data)
       } catch (err) {

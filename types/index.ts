@@ -25,7 +25,6 @@ export type SectionResponse = {
     sectionId: string
     type: ExerciseType
     question: string
-    answer: string
     options: string[]
   }[]
   isCompleted: boolean
@@ -34,7 +33,6 @@ export type SectionResponse = {
 export type Exercise = {
   id: string
   type: "MCQ" | "TRUE_FALSE" | "FILL_BLANK"
-  answer: string
   question: string
   options?: string[]
 }

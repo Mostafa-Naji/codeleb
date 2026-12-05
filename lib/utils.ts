@@ -35,7 +35,7 @@ export const formatArgs = (
         .join(', ')
     case 'javascript':
       return Object.entries(input)
-        .map(([key, value]) => `${JSON.stringify(value)}`)
+        .map(([, value]) => `${JSON.stringify(value)}`)
         .join(', ')
     case 'java':
       return Object.values(input)
