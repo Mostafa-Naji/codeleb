@@ -1,7 +1,13 @@
 # 🧠 CodeLeb
 
+[**Try CodeLeb**](https://codeleb.vercel.app/) · [Courses](https://codeleb.vercel.app/courses) · [Local setup](#local-setup)
+
+![Next.js](https://img.shields.io/badge/Next.js-16-black) ![React](https://img.shields.io/badge/React-19-087EA4) ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6) ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1)
+
 ### Learn to Code. Complete Challenges. Level Up.
+
 ![CodeLeb Homepage](codeleb.png)
+
 CodeLeb is a gamified programming education platform designed to make learning programming fun, interactive, and rewarding.
 
 It combines structured learning paths, interactive exercises, coding challenges, and an XP-based progression system to help learners improve their programming skills — from **Beginner** to **Legend**.
@@ -84,51 +90,42 @@ codeleb/
 
 ---
 
-## 🚀 Getting Started
+## Local setup
 
-### Prerequisites
-
-Make sure you have the following installed:
-
-- Node.js
-- npm
-- PostgreSQL database
-- Git
-
-You will also need the required authentication and database configuration for the project.
-
-### 1. Clone the repository
+Use Node.js 22 or 24, npm, a separate PostgreSQL development database and a Clerk application with verified email addresses enabled.
 
 ```bash
 git clone https://github.com/Mostafa-Naji/codeleb.git
 cd codeleb
+npm ci
+cp .env.example .env
 ```
 
-### 2. Install dependencies
+On Windows PowerShell use `Copy-Item .env.example .env`. Set the following values in `.env`.
 
-```bash
-npm install
-```
+| Variable | Purpose |
+| --- | --- |
+| `DATABASE_URL` | Server-side PostgreSQL connection string |
+| `CLERK_SECRET_KEY` | Private Clerk credential |
+| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | Browser-facing Clerk key |
+| `NEXT_PUBLIC_BASE_URL` | This instance’s origin, without a trailing slash |
+| `NEXT_PUBLIC_CLERK_SIGN_IN_URL` and `NEXT_PUBLIC_CLERK_SIGN_UP_URL` | Local routes for sign-in and registration |
 
-### 3. Configure environment variables
-
-Create a `.env` file in the project root and configure the environment variables required by the application.
-
-Do not commit your `.env` file or expose secret keys.
-
-### 4. Generate Prisma Client
+Keep credentials out of Git. Use a fresh development database for the migrations. Course content requires separate data.
 
 ```bash
 npx prisma generate
-```
-
-### 5. Start the development server
-
-```bash
+npx prisma migrate deploy
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) in your browser.
+Open [localhost:3000](http://localhost:3000). Challenge submissions send source code to the Piston execution service. Do not include secrets or personal data in submissions.
+
+### Privacy and testing
+
+The public leaderboard returns a display name, avatar, profile ID, level and XP. Profile updates use the signed-in Clerk account, and the server grades exercises without sending the answer key to the browser.
+
+Run `npm test` to check these boundaries with synthetic records and mocked services. The tests require no production credentials.
 
 ---
 
@@ -140,6 +137,7 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 | `npm run build` | Generate Prisma Client and build the application |
 | `npm run start` | Start the production server |
 | `npm run lint` | Run ESLint |
+| `npm test` | Check profile access, leaderboard privacy and exercise grading |
 
 ---
 
@@ -151,12 +149,6 @@ Instead of simply reading tutorials, learners can practice, solve problems, trac
 
 ---
 
-## 👨‍💻 Author
+## Project credits
 
-**Mostafa Naji**
-
-- GitHub: [@Mostafa-Naji](https://github.com/Mostafa-Naji)
-
----
-
-⭐ If you find CodeLeb interesting, consider giving the repository a star!
+This repository is [Mostafa Naji’s](https://github.com/Mostafa-Naji) fork of [AZZAM-K/codeleb](https://github.com/AZZAM-K/codeleb). Changes in this fork include the project walkthrough, homepage screenshot, privacy improvements and regression tests.
