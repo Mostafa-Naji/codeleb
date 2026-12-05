@@ -71,7 +71,7 @@ const McqExercise = ({ exercise }: { exercise: Exercise }) => (
         >
           <input
             type='radio'
-            name='mcq'
+            name={`exercise-${exercise.id}`}
             value={option}
             className='h-4 w-4 text-green-600 border-gray-300 focus:ring-green-500'
           />
@@ -94,7 +94,7 @@ const TrueFalseExercise = ({ exercise }: { exercise: Exercise }) => (
       <label className='flex items-center p-3 rounded-lg hover:bg-gray-50 transition-colors duration-200 cursor-pointer'>
         <input
           type='radio'
-          name='true-false'
+          name={`exercise-${exercise.id}`}
           value='True'
           className='h-4 w-4 text-green-600 border-gray-300 focus:ring-green-500'
         />
@@ -103,7 +103,7 @@ const TrueFalseExercise = ({ exercise }: { exercise: Exercise }) => (
       <label className='flex items-center p-3 rounded-lg hover:bg-gray-50 transition-colors duration-200 cursor-pointer'>
         <input
           type='radio'
-          name='true-false'
+          name={`exercise-${exercise.id}`}
           value='False'
           className='h-4 w-4 text-green-600 border-gray-300 focus:ring-green-500'
         />
@@ -124,7 +124,7 @@ const FillBlankExercise = ({ exercise }: { exercise: Exercise }) => (
     <div className='pl-11'>
       <input
         type='text'
-        name='fill-blank'
+        name={`exercise-${exercise.id}`}
         placeholder='Type your answer here...'
         className='w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:outline-none focus:border-none transition-shadow'
       />

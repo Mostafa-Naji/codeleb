@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { useUser, SignedIn, SignedOut, SignOutButton } from '@clerk/nextjs'
-import { createOrUpdateUser, getProfileUser } from '@/lib/actions'
+import { getProfileUser } from '@/lib/actions'
 import Link from 'next/link'
 import Image from 'next/image'
 import { usePathname } from 'next/navigation'
@@ -16,13 +16,7 @@ export default function Navbar() {
   // Sync user with DB and fetch streak
   useEffect(() => {
     if (isSignedIn && user) {
-      createOrUpdateUser({
-        clerkId: user.id,
-        email: user.emailAddresses[0].emailAddress,
-        name: user.username || `user-${user.id}`,
-        image: user.imageUrl || '',
-      })
-        .then(() => getProfileUser()) // fetch updated user from DB
+      getProfileUser()
         .then(res => setUserData(res))
         .catch(err => console.error(err))
     }
