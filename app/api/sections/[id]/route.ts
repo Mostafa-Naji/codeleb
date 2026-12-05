@@ -18,7 +18,9 @@ export async function GET(
       where: { id: id },
       include: {
         subsections: true,
-        exercises: true,
+        exercises: {
+          select: { id: true, type: true, question: true, options: true },
+        },
       },
     })
 
