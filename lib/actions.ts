@@ -1,33 +1,10 @@
 'use server'
 
+import { createHash } from 'node:crypto'
 import { prisma } from '@/lib/prisma'
 import { currentUser } from '@clerk/nextjs/server'
 import { revalidatePath } from 'next/cache'
 import { executeCode, generateTestRunner, compareOutputs } from '@/lib/piston'
-
-interface CreateUserParams {
-  clerkId: string
-  email: string
-  name: string
-  image?: string
-}
-
-export async function createOrUpdateUser(params: CreateUserParams) {
-  const { clerkId, email, name, image } = params
-
-  const existingUser = await prisma.user.findUnique({ where: { email } })
-
-  if (existingUser) {
-    return prisma.user.update({
-      where: { email },
-      data: { clerkId, name, image: image ?? existingUser.image },
-    })
-  }
-
-  return prisma.user.create({
-    data: { clerkId, email, name, image: image ?? '' },
-  })
-}
 
 export const checkAnswers = async (
   sectionId: string,
@@ -38,25 +15,15 @@ export const checkAnswers = async (
   if (!clerkUser) throw new Error('Unauthorized')
 
   const exercises = await prisma.exercise.findMany({ where: { sectionId } })
-  let allCorrect = true
-
-  for (const exercise of exercises) {
-    const key =
-      exercise.type === 'MCQ'
-        ? 'mcq'
-        : exercise.type === 'TRUE_FALSE'
-        ? 'true-false'
-        : 'fill-blank'
-
-    const answer = formData.get(key)?.toString() || ''
-
-    if (exercise.type === 'MCQ' || exercise.type === 'FILL_BLANK') {
-      if (answer !== exercise.answer) allCorrect = false
-    } else if (exercise.type === 'TRUE_FALSE') {
-      if ((answer === 'true') !== (exercise.answer === 'true'))
-        allCorrect = false
+  const allCorrect = exercises.length > 0 && exercises.every(exercise => {
+    const answer = formData.get(`exercise-${exercise.id}`)
+    if (typeof answer !== 'string' || !answer.trim()) return false
+    if (exercise.type === 'TRUE_FALSE') {
+      return /^(true|false)$/i.test(answer) &&
+        answer.toLowerCase() === exercise.answer.toLowerCase()
     }
-  }
+    return answer === exercise.answer
+  })
 
   const user = await prisma.user.findUnique({
     where: { clerkId: clerkUser.id },
@@ -108,16 +75,31 @@ export async function getProfileUser() {
   const user = await currentUser()
   if (!user) throw new Error('Not authenticated')
 
-  const dbUser = await prisma.user.findUnique({
+  // Only the signed-in Clerk identity can create or update its profile.
+  const primary = user.primaryEmailAddress
+  if (!primary || primary.verification?.status !== 'verified') {
+    throw new Error('A verified email address is required')
+  }
+  const alias = createHash('sha256').update(user.id).digest('hex').slice(0, 16)
+  const details = {
+    email: primary.emailAddress,
+    name: user.username || `learner-${alias}`,
+    image: user.imageUrl || '',
+  }
+  const dbUser = await prisma.user.upsert({
     where: { clerkId: user.id },
-    include: {
-      sectionCompletions: true,
-      challengeCompletions: true,
-    },
+    create: { clerkId: user.id, ...details },
+    update: details,
+    select: { id: true, xp: true, level: true },
   })
 
-  if (!dbUser) throw new Error('User not found')
-
+  const level = getLevelFromTotalXP(dbUser.xp)
+  if (level !== dbUser.level) {
+    await prisma.user.updateMany({
+      where: { id: dbUser.id, xp: dbUser.xp },
+      data: { level },
+    })
+  }
   await updateStreak(dbUser.id)
 
   const profile = await prisma.user.findUnique({
@@ -172,23 +154,7 @@ function getLevelFromTotalXP(totalXP: number) {
   return level
 }
 
-export async function updateUserLevel(userId: string, totalXP: number) {
-  const newLevel = getLevelFromTotalXP(totalXP)
-
-  const user = await prisma.user.findUnique({ where: { id: userId } })
-  if (!user) throw new Error('User not found')
-
-  if (newLevel > user.level) {
-    await prisma.user.update({
-      where: { id: userId },
-      data: { level: newLevel },
-    })
-  }
-
-  return newLevel
-}
-
-export async function updateStreak(userId: string) {
+async function updateStreak(userId: string) {
   const user = await prisma.user.findUnique({
     where: { id: userId },
   })
@@ -273,6 +239,10 @@ export const submitChallenge = async (
       }
     }
 
+    if (!challenge.testCases.length) {
+      return { success: false, output: 'No test cases are available yet.' }
+    }
+
     // Run test cases
     for (const testCase of challenge.testCases) {
       const runnerCode = generateTestRunner(
@@ -286,7 +256,6 @@ export const submitChallenge = async (
       )
 
       const result = await executeCode(challenge.language, runnerCode)
-      console.log('Execution result:', result)
 
       // Check for compilation or runtime errors
       if (result.run.stderr || result.run.code !== 0) {
@@ -343,12 +312,10 @@ export const submitChallenge = async (
       success: true,
       output: `Congratulations! All test cases passed. You earned ${challenge.xp} XP!`,
     }
-  } catch (error) {
-    console.error('Error in submitChallenge:', error)
+  } catch {
     return {
       success: false,
-      output:
-        error instanceof Error ? error.message : 'An unknown error occurred',
+      output: 'Could not check your solution. Please try again.',
     }
   }
 }
