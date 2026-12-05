@@ -4,14 +4,25 @@ import { prisma } from '@/lib/prisma'
 export async function GET() {
   try {
     const users = await prisma.user.findMany({
+      select: { id: true, name: true, image: true, level: true, xp: true },
       orderBy: [{ level: 'desc' }, { xp: 'desc' }],
     })
 
-    return NextResponse.json(users, { status: 200 })
-  } catch (error) {
-    console.error('Error fetching users:', error)
+    // Older profiles used their Clerk identifier as a fallback display name.
+    const leaderboard = users.map(({ id, name, image, level, xp }) => ({
+      id,
+      name: /^user-user_|^user_|@/i.test(name) ? 'Learner' : name,
+      image,
+      level,
+      xp,
+    }))
+
+    return NextResponse.json(leaderboard, {
+      headers: { 'Cache-Control': 'no-store' },
+    })
+  } catch {
     return NextResponse.json(
-      { error: 'An error occurred while fetching users' },
+      { error: 'Could not load the leaderboard' },
       { status: 500 }
     )
   }
