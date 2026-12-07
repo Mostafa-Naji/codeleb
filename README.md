@@ -151,4 +151,6 @@ Instead of simply reading tutorials, learners can practice, solve problems, trac
 
 ## Project credits
 
-This repository is [Mostafa Naji’s](https://github.com/Mostafa-Naji) fork of [AZZAM-K/codeleb](https://github.com/AZZAM-K/codeleb). Changes in this fork include the project walkthrough, homepage screenshot, privacy improvements and regression tests.
+CodeLeb was developed collaboratively by the [original CodeLeb team](https://github.com/AZZAM-K/codeleb). [Mostafa Naji](https://github.com/Mostafa-Naji) was a member of the original development team. See the [original repository’s contributor history](https://github.com/AZZAM-K/codeleb/graphs/contributors) for individual commit attribution.
+
+Subsequent changes in this repository include the project walkthrough, homepage screenshot, privacy improvements, and regression tests.
